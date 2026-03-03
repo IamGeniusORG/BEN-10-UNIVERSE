@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimatrix Universe | IAMGENIUS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanline-overlay"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Audio Theme -->
+    <audio id="theme-song" loop>
+        <source src="main theme.mpeg" type="audio/mpeg">
+    </audio>
+    <audio id="albedo-theme" loop>
+        <source src="albedo theme.mpeg" type="audio/mpeg">
+    </audio>
+    <audio id="core-ready-sfx" preload="auto">
+        <source src="core-ready.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="transform-sfx" preload="auto">
+        <source src="omnitrix-transform.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Header -->
+    <nav class="fandom-header">
+        <div class="nav-left">
+            <div class="site-logo glitch-wrapper">
+                <span class="glitch" data-text="IAMGENIUS">IAM<span class="green">GENIUS</span></span>
+            </div>
+        </div>
+        <div class="nav-center">
+            <a href="#" class="nav-link active">DNA-CORE</a>
+            <a href="#" id="logs-tab" class="nav-link">SYSTEM-LOGS</a>
+            <a href="#" class="nav-link">GALVAN-LINK</a>
+        </div>
+        <div class="nav-right">
+            <div class="access-level">PROTOCOL: <span class="blink">OMNI-GOD MODE</span></div>
+            <button id="audio-toggle" class="audio-toggle" title="Toggle Sound">🔊</button>
+        </div>
+    </nav>
+
+    <!-- Assistant Avatar -->
+    <div id="assistant-avatar" class="avatar-container">
+        <div class="avatar-frame">
+            <div class="laser-scanner"></div>
+            <div id="avatar-svg-wrapper">
+                <!-- Azmuth SVG will be injected here -->
+            </div>
+            <div class="avatar-tag">STATUS: <span id="avatar-name">AZMUTH</span></div>
+            <div id="speech-bubble" class="speech-bubble"></div>
+        </div>
+    </div>
+
+    <div id="achievement-popup-container"></div>
+
+    <!-- Side Decorations -->
+    <div class="side-decoration left-omni">
+        <img src="577-5776006_t1-omnitrix-ben-10-omnitrix-png.png" alt="Omnitrix">
+    </div>
+    <div class="side-decoration right-ultra">
+        <div class="status-panel-side">
+            <div id="charge-status" style="font-size: 0.7rem; color: var(--neon-green); font-family: var(--font-head);">CORE ENERGY: 100%</div>
+            <button id="manual-recharge" class="audio-toggle" style="margin-top: 8px; font-size: 0.6rem; width: 100%;">FORCE RECHARGE</button>
+        </div>
+        <div class="visualizer-container" id="main-visualizer" style="width: 100%; height: 80px; margin-bottom: 30px; display: none; opacity: 0; transition: opacity 1s ease; pointer-events: auto;">
+            <canvas id="audio-visualizer"></canvas>
+        </div>
+        <img src="577-5776006_t1-omnitrix-ben-10-omnitrix-png.png" alt="Omnitrix">
+    </div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="omnitrix-dial-container" id="activate-btn">
+            <div class="dial-hologram"></div>
+            <div class="ring ring-3"></div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-4"></div>
+            <div class="core-dial">
+                <div class="hourglass"></div>
+            </div>
+        </div>
+        <div class="loader-text" id="loader-status">ULTIMATRIX SYSTEM OFFLINE</div>
+        <div class="status-message">CLICK DIAL TO INITIATE MASTER CONTROL</div>
+    </div>
+
+    <!-- Auth Terminal -->
+    <div id="auth-screen">
+        <div class="terminal-box">
+            <div class="terminal-header">DNA-CORE AUTHORIZATION</div>
+            <div class="terminal-body">
+                <p class="typing-text">IDENTIFICATION REQUIRED...</p>
+                <div class="input-wrapper">
+                    <input type="text" id="codename-input" maxlength="15" autocomplete="off" placeholder="CODENAME">
+                </div>
+                <button id="auth-submit">INITIALIZE UPLINK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DNA Sync -->
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <div class="sync-circle-outer"></div>
+            <div class="sync-circle-inner"></div>
+            <div class="welcome-text-wrapper">
+                <h2 id="welcome-text">SYNCHRONIZING...</h2>
+            </div>
+            <div class="loading-bar-container">
+                <div class="loading-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper for Sliding -->
+    <div id="page-wrapper" class="page-container">
+        <!-- DNA-CORE Page -->
+        <section id="main-content" class="page-section active-page">
+            <div class="wiki-container">
+                <header class="main-header">
+                    <h1>ULTIMATRIX <span class="highlight">UNIVERSE</span></h1>
+                    <div class="subtitle-wrapper" style="display: flex; align-items: center; gap: 20px;">
+                        <div class="subtitle flux-text" id="user-display">DNA REPOSITORY // SEC: MILKY WAY</div>
+                        <div id="badge-container" style="display: flex; gap: 10px;"></div>
+                    </div>
+                </header>
+
+                <div class="controls-wrapper">
+                    <div class="controls">
+                        <div class="input-group">
+                            <label>SEARCH DNA</label>
+                            <input type="text" id="search-bar" placeholder="SPECIES NAME...">
+                        </div>
+                        <div class="input-group">
+                            <label>TIMELINE</label>
+                            <select id="filter-series">
+                                <option value="">ALL TIMELINES</option>
+                                <option value="Classic">CLASSIC</option>
+                                <option value="Alien Force">ALIEN FORCE</option>
+                                <option value="Ultimate Alien">ULTIMATE ALIEN</option>
+                                <option value="Omniverse">OMNIVERSE</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>CLASS</label>
+                            <select id="filter-power">
+                                <option value="">ALL CLASSES</option>
+                                <option value="Strength">STRENGTH</option>
+                                <option value="Fire">FIRE</option>
+                                <option value="Speed">SPEED</option>
+                                <option value="Energy">ENERGY</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>SORT BY</label>
+                            <select id="sort-aliens">
+                                <option value="id">DNA ID</option>
+                                <option value="name">ALPHABETICAL</option>
+                                <option value="series">TIMELINE</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alien-grid"></div>
+            </div>
+
+            <footer class="fandom-footer">
+                <div class="footer-left">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Email</span>
+                        <a href="mailto:tanmaydey005@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">LinkedIn</span>
+                        <a href="https://www.linkedin.com/in/tanmay-dey-500a44312?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">X</span>
+                        <a href="https://x.com/IamRagingTeddy" target="_blank" title="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Reddit</span>
+                        <a href="https://www.reddit.com/user/Acrobatic_Pack_1397/?utm_source=share&utm_medium=mweb3x&utm_name=mweb3xcss&utm_term=1&utm_content=share_button" target="_blank" title="Reddit"><i class="fab fa-reddit-alien"></i></a>
+                    </div>
+                </div>
+                <div class="footer-center">
+                    <p><span class="highlight-text">© 2026 PLUMBER HIGH COMMAND</span> | Documentation Distributed under <span class="highlight-text">OMNI-CORP 4.0</span></p>
+                    <p>© 2026 <span class="highlight-text">GALVAN FOUNDATION ®</span>. All rights reserved. The Galvan Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Galvan Foundation, please see our Trademark Usage page</p>
+                    <div class="licence-code">OMNI license: OMNI-17074266-BEN10</div>
+                </div>
+                <div class="footer-right">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">YouTube</span>
+                        <a href="https://youtube.com/@blox2build?si=ovcFh7103Yp9vdff" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Instagram</span>
+                        <a href="https://www.instagram.com/tanmaydeyoffl?igsh=MTUxODhtenMyOThhNw==" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">GitHub</span>
+                        <a href="https://github.com/teddyoff005" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Facebook</span>
+                        <a href="https://www.facebook.com/share/1CBq6mf9ps/" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 PLUMBER HIGH COMMAND. ALL DNA SAMPLES ARE SECURED.</p>
+                    <button id="security-bypass" class="bypass-btn">[ SECURITY BYPASS ]</button>
+                </div>
+            </footer>
+        </section>
+
+        <!-- SYSTEM-LOGS Page -->
+        <section id="logs-page" class="page-section">
+            <div class="wiki-container">
+                <header class="main-header">
+                    <h1>SYSTEM <span class="highlight">LOGS</span></h1>
+                    <div class="subtitle-wrapper">
+                        <div class="subtitle flux-text">PLUMBER DATABASE // ACCESS: SECURE</div>
+                    </div>
+                </header>
+
+                <div class="controls-wrapper">
+                    <div class="controls" style="grid-template-columns: 1fr auto;">
+                        <div class="input-group">
+                            <label>DATA STREAM</label>
+                            <div class="logs-sidebar-nav">
+                                <button class="log-filter-btn active" data-type="aliens">ALIENS</button>
+                                <button class="log-filter-btn" data-type="characters">CHARACTERS</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="logs-grid" class="logs-content-grid"></div>
+            </div>
+            
+            <footer class="fandom-footer">
+                <div class="footer-left">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Email</span>
+                        <a href="mailto:tanmaydey005@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">LinkedIn</span>
+                        <a href="https://www.linkedin.com/in/tanmay-dey-500a44312?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">X</span>
+                        <a href="https://x.com/IamRagingTeddy" target="_blank" title="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Reddit</span>
+                        <a href="https://www.reddit.com/user/Acrobatic_Pack_1397/?utm_source=share&utm_medium=mweb3x&utm_name=mweb3xcss&utm_term=1&utm_content=share_button" target="_blank" title="Reddit"><i class="fab fa-reddit-alien"></i></a>
+                    </div>
+                </div>
+                <div class="footer-center">
+                    <p><span class="highlight-text">© 2026 PLUMBER HIGH COMMAND</span> | Documentation Distributed under <span class="highlight-text">OMNI-CORP 4.0</span></p>
+                    <p>© 2026 <span class="highlight-text">GALVAN FOUNDATION ®</span>. All rights reserved. The Galvan Foundation has registered trademarks and uses trademarks.</p>
+                    <div class="licence-code">OMNI license: OMNI-17074266-LOGS</div>
+                </div>
+                <div class="footer-right">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">YouTube</span>
+                        <a href="https://youtube.com/@blox2build?si=ovcFh7103Yp9vdff" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Instagram</span>
+                        <a href="https://www.instagram.com/tanmaydeyoffl?igsh=MTUxODhtenMyOThhNw==" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">GitHub</span>
+                        <a href="https://github.com/teddyoff005" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Facebook</span>
+                        <a href="https://www.facebook.com/share/1CBq6mf9ps/" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 PLUMBER HIGH COMMAND. DATA LOGS ARE ENCRYPTED.</p>
+                </div>
+            </footer>
+        </section>
+
+        <!-- GALVAN-LINK Page (3rd Page) -->
+        <section id="galvan-page" class="page-section">
+            <div class="wiki-container">
+                <header class="main-header">
+                    <h1>GALVAN <span class="highlight">LINK</span></h1>
+                    <div class="subtitle-wrapper">
+                        <div class="subtitle flux-text">DIRECT NEURAL INTERFACE // SECTOR: GALVAN PRIME</div>
+                    </div>
+                </header>
+
+                <div class="galvan-dashboard">
+                    <div class="dashboard-panel">
+                        <h3>NEURAL LINK STABILITY</h3>
+                        <div class="neural-link-viz">
+                            <div class="neural-circle circle-1"></div>
+                            <div class="neural-circle circle-2"></div>
+                            <div class="neural-circle circle-3"></div>
+                            <div style="font-family: var(--font-head); font-size: 1.5rem; color: var(--neon-green); z-index: 5;">98.4%</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-panel galvan-map-panel">
+                        <h3>GALVAN SYSTEM MAP</h3>
+                        <div class="galvan-map-container">
+                            <div class="map-globe">
+                                <div class="map-ring"></div>
+                                <div class="map-point" style="top: 30%; left: 40%;"></div>
+                                <div class="map-point" style="top: 60%; left: 70%;"></div>
+                                <div class="map-point" style="top: 50%; left: 20%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-panel">
+                        <h3>DNA STREAM BUFFER</h3>
+                        <div class="data-stream-viz">
+                            <div class="stream-bar"><div class="stream-fill" style="animation-delay: 0s;"></div></div>
+                            <div class="stream-bar"><div class="stream-fill" style="animation-delay: 0.5s;"></div></div>
+                            <div class="stream-bar"><div class="stream-fill" style="animation-delay: 1s;"></div></div>
+                            <div class="stream-bar"><div class="stream-fill" style="animation-delay: 1.5s;"></div></div>
+                        </div>
+                    </div>
+                    <div class="dashboard-panel">
+                        <h3>REMOTE CODENAME ACCESS</h3>
+                        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed var(--neon-green-dim); margin-top: 10px;">
+                            <div style="font-family: var(--font-head); color: var(--neon-green); font-size: 0.8rem; letter-spacing: 2px;">ENCRYPTED_UPLINK</div>
+                            <div id="galvan-user-id" style="font-family: var(--font-head); font-size: 1.2rem; margin-top: 10px;">---</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-panel">
+                        <h3>AZMUTH MESSAGES</h3>
+                        <div id="azmuth-terminal" style="flex-grow: 1; font-family: 'Courier New', Courier, monospace; font-size: 0.8rem; color: var(--neon-green); padding: 10px; overflow-y: auto; background: rgba(0,0,0,0.5); display: flex; flex-direction: column;">
+                            <div id="terminal-history">
+                                > SYSTEM READY.<br>
+                                > UPLINK ESTABLISHED.<br>
+                                > MONITORING MASTER CONTROL...
+                            </div>
+                            <div class="terminal-input-line" style="display: flex; gap: 5px; margin-top: auto;">
+                                <span>></span>
+                                <input type="text" id="terminal-input" autocomplete="off" style="background: transparent; border: none; color: var(--neon-green); font-family: inherit; font-size: inherit; width: 100%; padding: 0; outline: none;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-panel">
+                        <h3>PLUMBER ACHIEVEMENTS</h3>
+                        <div id="achievements-grid" class="achievements-grid">
+                            <!-- Achievements will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Integrated Sync Panel -->
+                    <div class="dashboard-panel sync-panel">
+                        <div class="sync-status-icon blink">📡</div>
+                        <div class="sync-details">
+                            <h2>SATELLITE SYNC PENDING</h2>
+                            <p>Advanced neural mapping and remote DNA reconstruction modules are currently undergoing calibration by First Thinker Azmuth. Uplink strength at 65%.</p>
+                            <div class="loading-bar-container" style="position: relative; bottom: 0; width: 100%; margin-top: 15px; height: 4px;">
+                                <div class="loading-bar-fill" style="width: 65%; animation: progress-infinite 2s linear infinite;"></div>
+                            </div>
+                        </div>
+                        <div class="status-tag" style="position: static; margin-left: auto;">BETA v2.0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="fandom-footer">
+                <div class="footer-left">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Email</span>
+                        <a href="mailto:tanmaydey005@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">LinkedIn</span>
+                        <a href="https://www.linkedin.com/in/tanmay-dey-500a44312?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">X</span>
+                        <a href="https://x.com/IamRagingTeddy" target="_blank" title="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Reddit</span>
+                        <a href="https://www.reddit.com/user/Acrobatic_Pack_1397/?utm_source=share&utm_medium=mweb3x&utm_name=mweb3xcss&utm_term=1&utm_content=share_button" target="_blank" title="Reddit"><i class="fab fa-reddit-alien"></i></a>
+                    </div>
+                </div>
+                <div class="footer-center">
+                    <p><span class="highlight-text">© 2026 PLUMBER HIGH COMMAND</span> | Documentation Distributed under <span class="highlight-text">OMNI-CORP 4.0</span></p>
+                    <p>© 2026 <span class="highlight-text">GALVAN FOUNDATION ®</span>. All rights reserved.</p>
+                    <div class="licence-code">OMNI license: OMNI-17074266-LINK</div>
+                </div>
+                <div class="footer-right">
+                    <div class="social-link-wrapper">
+                        <span class="link-label">YouTube</span>
+                        <a href="https://youtube.com/@blox2build?si=ovcFh7103Yp9vdff" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Instagram</span>
+                        <a href="https://www.instagram.com/tanmaydeyoffl?igsh=MTUxODhtenMyOThhNw==" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">GitHub</span>
+                        <a href="https://github.com/teddyoff005" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                    <div class="social-link-wrapper">
+                        <span class="link-label">Facebook</span>
+                        <a href="https://www.facebook.com/share/1CBq6mf9ps/" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 PLUMBER HIGH COMMAND. ALL DNA SAMPLES ARE SECURED.</p>
+                </div>
+            </footer>
+        </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="alien-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="close-modal">DISCONNECT</button>
+            <div class="modal-body" id="modal-details"></div>
+        </div>
+    </div>
+
+    <!-- Decryption Terminal -->
+    <div id="decryption-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="terminal-box">
+            <div class="terminal-header">
+                ENCRYPTED DNA DETECTED
+                <button class="close-modal close-decrypt"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="terminal-body">
+                <div id="dna-minigame-container">
+                    <p class="typing-text">REPLICATE DNA SEQUENCE:</p>
+                    <div class="dna-sequence-display" id="dna-sequence-display">
+                        <!-- Sequence dots will appear here -->
+                    </div>
+                    <div class="dna-nodes-grid" id="dna-nodes-grid">
+                        <div class="dna-node" data-id="0"></div>
+                        <div class="dna-node" data-id="1"></div>
+                        <div class="dna-node" data-id="2"></div>
+                        <div class="dna-node" data-id="3"></div>
+                    </div>
+                </div>
+                <div id="decrypt-msg"></div>
+                <button id="decrypt-submit" style="display: none;">DECRYPT SEQUENCE</button>
+                <button id="start-minigame" class="bypass-btn" style="width: 100%; margin-top: 20px; font-size: 0.8rem;">INITIATE RECONSTRUCTION</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recharge Overlay -->
+    <div id="recharge-overlay">
+        <div class="recharge-content">
+            <h1 class="blink" style="color: #ff1414; font-size: 3rem; margin-bottom: 20px;">SYSTEM RECHARGING</h1>
+            <div class="loading-bar-container" style="width: 400px; background: #300;">
+                <div class="loading-bar-fill" id="recharge-fill" style="background: #ff1414;"></div>
+            </div>
+            <p style="margin-top: 20px; color: #ff5555;">OMNITRIX COOLING DOWN...</p>
+        </div>
+    </div>
+
+    <!-- Breach Alert -->
+    <div id="breach-alert">
+        <div class="glitch-static"></div>
+        <div class="light-effect red-light"></div>
+        <div class="breach-text">SYSTEM BREACH</div>
+        <div style="color: #ff1414; font-family: var(--font-head); margin-top: 10px; font-weight: bold; letter-spacing: 5px; z-index: 10;">ALBEDO OVERRIDE DETECTED</div>
+    </div>
+
+    <!-- Restore Alert -->
+    <div id="restore-alert">
+        <div class="restore-scan"></div>
+        <div class="restore-circles"></div>
+        <div class="light-effect green-light"></div>
+        <div class="restore-text">SYSTEM RESTORED</div>
+        <div style="color: var(--neon-green); font-family: var(--font-head); margin-top: 10px; font-weight: bold; letter-spacing: 5px; z-index: 10;">AZMUTH PROTOCOLS ENGAGED</div>
+    </div>
+
+    <!-- Quick Dial -->
+    <div id="quick-dial-container">
+        <div class="quick-dial-trigger">
+            <div class="mini-hourglass"></div>
+        </div>
+        <div id="quick-dial-menu" class="quick-dial-menu"></div>
+    </div>
+
+    <script src="aliens.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
