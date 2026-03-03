@@ -71,7 +71,8 @@ A high-fidelity, interactive web application dedicated to the Ben 10 universe. T
 *   **Developer:** Tanmay Dey (IAMGENIUS)
 *   **Email:** [tanmaydey005@gmail.com](mailto:tanmaydey005@gmail.com)
 *   **LinkedIn:** [Tanmay Dey](https://www.linkedin.com/in/tanmay-dey-500a44312)
-*   **GitHub:** [@teddyoff005](https://github.com/teddyoff005)
+*   **GitHub:** [@teddyoff005](https://github.com/teddyoff005) [No Longer in Existance]
 
 ---
 *© 2026 PLUMBER HIGH COMMAND | GALVAN FOUNDATION ®*
+
